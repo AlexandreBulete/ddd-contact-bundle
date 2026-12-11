@@ -1,3 +1,12 @@
+## [1.4.0] - 2026-12-11
+
+### 🚀 Features
+
+- Messages kept for a time set in the back office, then purged
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.3.0
 ## [1.3.0] - 2026-11-27
 
 ### 🚀 Features
