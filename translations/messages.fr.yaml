@@ -3,6 +3,7 @@ contact:
         message: "Le message"
         handling: "Suivi"
         forward: "Transfert des messages"
+        retention: "Conservation des messages"
     ui:
         messages: Messages
         message: message
@@ -31,6 +32,15 @@ contact:
         index: Réglages du contact
         forward_to: Recevoir une copie à
         forward_to_help: "Chaque message reçu (hors indésirables) y est envoyé en entier, avec l'expéditeur en adresse de réponse. Vide : aucune copie. Pour être prévenu sans copie, abonnez-vous à « Contact : message reçu » dans les notifications."
+        retention: Conserver les messages
+        retention_help: "Passé ce délai après leur réception, les messages sont supprimés définitivement, lus ou non, chaque nuit. C'est la durée à annoncer dans la politique de confidentialité."
+        retention_months: Conservation (mois)
+        retention_forever: Sans limite
+        retention_6: 6 mois
+        retention_12: 1 an
+        retention_24: 2 ans
+        retention_36: 3 ans
+        retention_60: 5 ans
     form:
         name: Nom
         email: E-mail

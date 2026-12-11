@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddContactBundle\Tests\Integration;
 
 use AlexandreBulete\DddContactBundle\Infrastructure\Doctrine\Migrations\Version20261123190000;
+use AlexandreBulete\DddContactBundle\Infrastructure\Doctrine\Migrations\Version20261211100000;
 use AlexandreBulete\DddContactBundle\Infrastructure\Doctrine\Type\ContactMessageIdType;
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
@@ -42,13 +43,16 @@ final class ContactDatabase
             $schemaManager->dropTable($table);
         }
 
-        // What `doctrine:migrations:migrate` does for a Schema API migration.
-        $migration = new Version20261123190000($connection, new NullLogger());
-        $from = $schemaManager->introspectSchema();
-        $to = clone $from;
-        $migration->up($to);
-        foreach ($connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($from, $to)) as $sql) {
-            $connection->executeStatement($sql);
+        // What `doctrine:migrations:migrate` does for a Schema API migration,
+        // one after the other.
+        foreach ([Version20261123190000::class, Version20261211100000::class] as $class) {
+            $migration = new $class($connection, new NullLogger());
+            $from = $schemaManager->introspectSchema();
+            $to = clone $from;
+            $migration->up($to);
+            foreach ($connection->getDatabasePlatform()->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($from, $to)) as $sql) {
+                $connection->executeStatement($sql);
+            }
         }
 
         return new EntityManager($connection, $config);

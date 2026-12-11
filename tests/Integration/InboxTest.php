@@ -6,6 +6,8 @@ namespace AlexandreBulete\DddContactBundle\Tests\Integration;
 
 use AlexandreBulete\DddContactBundle\Application\Command\ChangeContactSettings\ChangeContactSettingsCommand;
 use AlexandreBulete\DddContactBundle\Application\Command\ChangeContactSettings\ChangeContactSettingsHandler;
+use AlexandreBulete\DddContactBundle\Application\Command\PurgeContactMessages\PurgeContactMessagesCommand;
+use AlexandreBulete\DddContactBundle\Application\Command\PurgeContactMessages\PurgeContactMessagesHandler;
 use AlexandreBulete\DddContactBundle\Application\Command\FileContactMessage\FileContactMessageCommand;
 use AlexandreBulete\DddContactBundle\Application\Command\FileContactMessage\FileContactMessageHandler;
 use AlexandreBulete\DddContactBundle\Application\Command\ReceiveContactMessage\ReceiveContactMessageCommand;
@@ -79,6 +81,30 @@ final class InboxTest extends TestCase
         $this->em->clear();
 
         self::assertSame('inbox@example.test', $this->settings->get()->forwardTo);
+    }
+
+    #[Test]
+    public function the_purge_removes_the_messages_past_their_retention_only(): void
+    {
+        $purge = new PurgeContactMessagesHandler($this->messages, $this->settings, $this->clock);
+        $this->receive('Ada');
+        $this->clock->modify('+7 months');
+        $kept = $this->receive('Grace');
+        $this->em->clear();
+
+        // Kept for good until a retention is set.
+        self::assertSame(0, $purge(new PurgeContactMessagesCommand()));
+
+        (new ChangeContactSettingsHandler($this->settings, $this->clock))(new ChangeContactSettingsCommand(null, 6));
+        self::assertSame(1, $purge(new PurgeContactMessagesCommand()));
+        $this->em->clear();
+
+        $left = [];
+        foreach ($this->messages->orderBy('receivedAt', 'asc') as $message) {
+            $left[] = (string) $message->id;
+        }
+        self::assertSame([(string) $kept], $left);
+        self::assertSame(6, $this->settings->get()->retentionMonths);
     }
 
     private function receive(string $name, bool $spam = false): ContactMessageId

@@ -19,15 +19,17 @@ final class ContactSettings
 
     public const string KEY = 'default';
     public const int EMAIL_MAX_LENGTH = 180;
+    public const int RETENTION_MAX_MONTHS = 120;
 
     private function __construct(
         public private(set) string $key,
         public private(set) ?string $forwardTo,
         public private(set) ?\DateTimeImmutable $updatedAt,
+        public private(set) ?int $retentionMonths = null,
     ) {}
 
     /**
-     * Until someone saves them: nothing forwarded.
+     * Until someone saves them: nothing forwarded, every message kept.
      */
     public static function defaults(): self
     {
@@ -50,5 +52,31 @@ final class ContactSettings
         $this->forwardTo = $address;
         $this->updatedAt = $at;
         $this->recordEvent(new ContactSettingsChanged());
+    }
+
+    /**
+     * How long a message is kept after it was received, in months; null keeps
+     * them all. Older ones go at the next purge.
+     */
+    public function keepMessagesFor(?int $months, \DateTimeImmutable $at): void
+    {
+        if ($months !== null && ($months < 1 || $months > self::RETENTION_MAX_MONTHS)) {
+            throw new \InvalidArgumentException(sprintf('Messages are kept from 1 to %d months, or for good.', self::RETENTION_MAX_MONTHS));
+        }
+        if ($months === $this->retentionMonths) {
+            return;
+        }
+        $this->retentionMonths = $months;
+        $this->updatedAt = $at;
+        $this->recordEvent(new ContactSettingsChanged());
+    }
+
+    /**
+     * The messages received before this date are past their retention; null
+     * when they are all kept.
+     */
+    public function retainedSince(\DateTimeImmutable $now): ?\DateTimeImmutable
+    {
+        return $this->retentionMonths === null ? null : $now->modify(sprintf('-%d months', $this->retentionMonths));
     }
 }

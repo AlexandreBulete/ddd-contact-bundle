@@ -20,4 +20,11 @@ interface ContactMessageRepositoryInterface extends RepositoryInterface
      * Messages nobody opened yet, spam left out.
      */
     public function countNew(): int;
+
+    /**
+     * Removes the messages received before this date, whatever their state.
+     *
+     * @return int how many were removed
+     */
+    public function removeReceivedBefore(\DateTimeImmutable $date): int;
 }

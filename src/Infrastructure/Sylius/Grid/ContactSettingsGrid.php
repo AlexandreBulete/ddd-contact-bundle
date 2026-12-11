@@ -25,6 +25,7 @@ class ContactSettingsGrid extends AbstractGrid implements ResourceAwareGridInter
         $gridBuilder
             ->setProvider(ContactSettingsGridProvider::class)
             ->addField(StringField::create('forwardTo')->setLabel('contact.settings.forward_to'))
+            ->addField(StringField::create('retentionMonths')->setLabel('contact.settings.retention_months'))
             ->addField(DateTimeField::create('updatedAt')->setLabel('sylius.ui.updated_at'))
             ->addActionGroup(ItemActionGroup::create(UpdateAction::create()))
         ;

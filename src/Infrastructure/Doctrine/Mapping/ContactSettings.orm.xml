@@ -8,5 +8,6 @@
         <id name="key" type="string" column="settings_key" length="30"/>
         <field name="forwardTo" type="string" column="forward_to" length="180" nullable="true"/>
         <field name="updatedAt" type="datetime_immutable" column="updated_at" nullable="true"/>
+        <field name="retentionMonths" type="integer" column="retention_months" nullable="true"/>
     </entity>
 </doctrine-mapping>

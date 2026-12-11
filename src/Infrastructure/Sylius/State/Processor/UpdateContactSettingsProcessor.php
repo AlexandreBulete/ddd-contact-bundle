@@ -24,7 +24,7 @@ final readonly class UpdateContactSettingsProcessor implements ProcessorInterfac
         Assert::isInstanceOf($data, ContactSettingsResource::class);
 
         /** @var ContactSettings $settings */
-        $settings = $this->commandBus->dispatch(new ChangeContactSettingsCommand($data->forwardTo));
+        $settings = $this->commandBus->dispatch(new ChangeContactSettingsCommand($data->forwardTo, $data->retentionMonths));
 
         return ContactSettingsResource::fromModel($settings);
     }

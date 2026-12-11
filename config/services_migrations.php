@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AlexandreBulete\DddContactBundle\Infrastructure\Doctrine\Migrations\Version20261123190000;
+use AlexandreBulete\DddContactBundle\Infrastructure\Doctrine\Migrations\Version20261211100000;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 /**
@@ -18,7 +19,7 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->tag('doctrine_migrations.migration');
 
-    foreach ([Version20261123190000::class] as $migration) {
+    foreach ([Version20261123190000::class, Version20261211100000::class] as $migration) {
         $services->set($migration);
     }
 };

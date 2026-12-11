@@ -21,6 +21,7 @@ final readonly class ChangeContactSettingsHandler
     {
         $settings = $this->settings->get();
         $settings->forwardTo($command->forwardTo, $this->clock->now());
+        $settings->keepMessagesFor($command->retentionMonths, $this->clock->now());
         $this->settings->save($settings);
 
         return $settings;

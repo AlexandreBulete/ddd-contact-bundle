@@ -3,6 +3,7 @@ contact:
         message: "The message"
         handling: "Handling"
         forward: "Forwarding"
+        retention: "Keeping messages"
     ui:
         messages: Messages
         message: message
@@ -31,6 +32,15 @@ contact:
         index: Contact settings
         forward_to: Send a copy to
         forward_to_help: "Every message received (spam aside) is sent there in full, the sender as reply-to address. Empty: no copy. To be told without a copy, subscribe to \"Contact: message received\" in the notifications."
+        retention: Keep messages
+        retention_months: Kept (months)
+        retention_help: "Past this time after they arrived, messages are deleted for good, read or not, every night. It is the period to state in the privacy policy."
+        retention_forever: With no limit
+        retention_6: 6 months
+        retention_12: 1 year
+        retention_24: 2 years
+        retention_36: 3 years
+        retention_60: 5 years
     form:
         name: Name
         email: Email

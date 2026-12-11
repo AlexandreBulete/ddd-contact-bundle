@@ -41,6 +41,8 @@ final class ContactSettingsResource implements ResourceInterface
         #[Assert\Length(max: ContactSettings::EMAIL_MAX_LENGTH)]
         public ?string $forwardTo = null,
         public ?\DateTimeImmutable $updatedAt = null,
+        #[Assert\Range(min: 1, max: ContactSettings::RETENTION_MAX_MONTHS)]
+        public ?int $retentionMonths = null,
     ) {}
 
     public function getId(): string
@@ -50,6 +52,6 @@ final class ContactSettingsResource implements ResourceInterface
 
     public static function fromModel(ContactSettings $settings): self
     {
-        return new self($settings->key, $settings->forwardTo, $settings->updatedAt);
+        return new self($settings->key, $settings->forwardTo, $settings->updatedAt, $settings->retentionMonths);
     }
 }

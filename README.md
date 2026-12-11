@@ -21,7 +21,7 @@ The Flex recipe registers the bundle. The `contact_message` and
 | Aggregate | Holds |
 |---|---|
 | `ContactMessage` | sender name and email, optional subject, body, status (new, read, archived), spam flag |
-| `ContactSettings` | business settings edited in the back office: the address a full copy is forwarded to |
+| `ContactSettings` | business settings edited in the back office: the address a full copy is forwarded to, how long a message is kept |
 
 The database is the source of truth. Email is only a copy: a message received
 while SMTP is down is still there.
@@ -29,7 +29,8 @@ while SMTP is down is still there.
 ## Use cases
 
 Commands: `ReceiveContactMessage` (`#[PublicAccess]`), `FileContactMessage`,
-`FlagContactMessage`, `DeleteContactMessage`, `ChangeContactSettings`.
+`FlagContactMessage`, `DeleteContactMessage`, `ChangeContactSettings`,
+`PurgeContactMessages`.
 
 Queries: `FindContactMessages`, `FindContactMessage`,
 `CountNewContactMessages`, `FindContactSettings`.
@@ -87,6 +88,30 @@ bundle. Without it, nothing changes.
 
 A **full copy** by email is optional too: set an address in the back office
 (**Contact → Settings**), the sender becomes the reply-to address.
+
+## Retention
+
+**Contact → Settings** sets how long a message is kept after it arrived: 6
+months to 5 years, or with no limit (the default, and the only behaviour
+before 1.4). `contact:purge` removes the messages past that time, read or
+not; with no limit, it removes nothing. Schedule it, e.g. with Symfony
+Scheduler:
+
+```php
+#[AsSchedule]
+final class Schedule implements ScheduleProviderInterface
+{
+    public function getSchedule(): SymfonySchedule
+    {
+        return (new SymfonySchedule())->add(
+            RecurringMessage::cron('30 3 * * *', new RunCommandMessage('contact:purge')),
+        );
+    }
+}
+```
+
+and consume its transport (`messenger:consume scheduler_default async`).
+From 1.3: run the bundle's migrations (a `retention_months` column).
 
 ## Configuration
 

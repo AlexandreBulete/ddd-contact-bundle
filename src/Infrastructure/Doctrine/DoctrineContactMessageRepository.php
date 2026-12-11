@@ -10,6 +10,7 @@ use AlexandreBulete\DddContactBundle\Domain\Repository\ContactMessageRepositoryI
 use AlexandreBulete\DddContactBundle\Domain\Service\DomainEventPublisherInterface;
 use AlexandreBulete\DddDoctrineBridge\DoctrineRepository;
 use AlexandreBulete\DddFoundation\Domain\ValueObject\IdentifierVO;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -62,5 +63,17 @@ final class DoctrineContactMessageRepository extends DoctrineRepository implemen
             ->getSingleScalarResult();
 
         return (int) $count;
+    }
+
+    public function removeReceivedBefore(\DateTimeImmutable $date): int
+    {
+        $removed = $this->em->createQueryBuilder()
+            ->delete(ContactMessage::class, 'm')
+            ->where('m.receivedAt < :date')
+            ->setParameter('date', $date, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->execute();
+
+        return is_int($removed) ? $removed : 0;
     }
 }

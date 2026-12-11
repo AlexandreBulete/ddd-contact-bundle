@@ -16,5 +16,7 @@ final readonly class ChangeContactSettingsCommand implements CommandInterface
 {
     public function __construct(
         public ?string $forwardTo,
+        /** Months a message is kept; null keeps them all. */
+        public ?int $retentionMonths = null,
     ) {}
 }
